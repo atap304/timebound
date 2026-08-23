@@ -1,0 +1,7 @@
+.card.project { background: linear-gradient(160deg, #26423f, #142521); border-color: #4c8f82; }
+.project-slot { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: min(620px, 92%); min-height: 48px; margin: 8px auto; padding: 8px 12px; border: 1px solid #4c8f82; border-radius: 9px; background: #10231f; }
+.project-slot.empty { opacity: .55; border-style: dashed; }
+.project-label { color: var(--green); font-size: .58rem; font-weight: 900; letter-spacing: .14em; }
+.project-slot strong { font-size: .8rem; }
+.project-slot small { grid-column: 2 / 4; color: var(--muted); font-size: .65rem; }
+.project-time { color: var(--gold); font-weight: 900; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timebound — Card Game Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="projects.css">
+</head>
+<body>
+  <main id="app">
+    <section id="setup" class="screen setup-screen">
+      <div class="setup-card">
+        <p class="eyebrow">A TIME-RESOURCE CARD GAME</p>
+        <h1>TIMEBOUND</h1>
+        <p class="lede">Your clock is your life, your resource, and your thinking time.</p>
+        <div class="setup-grid">
+          <fieldset><legend>Starting clock</legend>
+            <label><input type="radio" name="clock" value="300000" checked> Rapid <span>5:00</span></label>
+            <label><input type="radio" name="clock" value="600000"> Original <span>10:00</span></label>
+          </fieldset>
+          <fieldset><legend>AI think speed</legend>
+            <label><input type="radio" name="speed" value="fast"> Fast <span>1–2 sec</span></label>
+            <label><input type="radio" name="speed" value="normal" checked> Normal <span>2.5–5 sec</span></label>
+            <label><input type="radio" name="speed" value="slow"> Slow <span>5–8 sec</span></label>
+          </fieldset>
+        </div>
+        <details class="balance-settings"><summary>Balance settings</summary>
+          <label>Custom starting seconds <input id="custom-clock" type="number" min="30" max="3600" placeholder="uses mode"></label>
+          <label>Seconds per Attack <input id="damage-rate" type="number" min="1" max="30" value="3"></label>
+          <label>Recovery Step <select id="recovery-duration"><option value="3">3 sec</option><option value="5" selected>5 sec</option><option value="7">7 sec</option></select></label>
+          <label>Seed <input id="seed-input" type="text" placeholder="random"></label>
+        </details>
+        <div class="menu-actions"><button id="start-game" class="primary big">START GAME</button><button id="how-to-play" class="big">HOW TO PLAY</button></div>
+        <p class="setup-note">The active clock never stops while you decide. Pause hides the board.</p>
+      </div>
+    </section>
+
+    <section id="rules-screen" class="rules-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <article class="rules-card">
+        <header><div><p class="eyebrow">TIMEBOUND</p><h2 id="rules-title">HOW TO PLAY</h2></div><button id="close-rules" aria-label="Close rules">CLOSE</button></header>
+        <div class="quick-rules"><strong>You have 5 minutes to live.</strong><span>Thinking costs Time.</span><span>Cards cost Time.</span><span>Damage removes Time.</span><span>Reach 0:00 and you lose.</span></div>
+        <div class="rules-columns">
+          <section><h3>1. Objective &amp; the Clock</h3><p>Your Time is simultaneously your life, card-playing resource, and thinking time. Only the active player’s clock runs. If yours reaches <strong>0:00</strong>, you immediately lose.</p></section>
+          <section><h3>2. Your Turn</h3><ul><li>Ready your creatures and draw according to the normal draw rules.</li><li>Play cards, attack with ready creatures, and use legal effects in any order.</li><li>End your turn whenever you choose. Your clock stops and the opponent’s begins.</li></ul></section>
+          <section><h3>3. Playing Cards</h3><p>Cards subtract their printed Time Cost directly from your clock. Soldier costs <strong>11 sec</strong>: playing it at 02:30 leaves about 02:19, and your clock keeps running.</p><p>There is no mana, energy, or separate player HP.</p></section>
+          <section><h3>4. Recovery</h3><p>Each card played in one turn starts a longer Recovery: <strong>5 / 10 / 15 / 20 sec</strong>, continuing by +5 sec.</p><ul><li>You cannot play another card during Recovery.</li><li>You can still attack or end your turn.</li><li>Your clock keeps running.</li><li>Ending the turn cancels Recovery; the progression resets next turn.</li></ul></section>
+          <section><h3>5. Combat</h3><p>Creature faces show separate ATK and current HP values. Damage lowers the single HP number; a creature at 0 HP is destroyed. Creature damage is simultaneous.</p><p>Damage combines during the turn, but <strong>all surviving creatures heal fully at End Turn.</strong></p></section>
+          <section><h3>6. Direct Damage</h3><p>Every point of Attack removes <strong>3 seconds</strong> from the enemy clock: 1 ATK = 3 sec, 3 ATK = 9 sec, and 6 ATK = 18 sec.</p></section>
+          <section><h3>7. Guard &amp; Haste</h3><p><strong>Guard</strong> prevents direct attacks on its controller’s clock while it lives. Enemy creatures can still attack creatures normally.</p><p><strong>Haste</strong> lets a newly played creature attack immediately. Other creatures enter exhausted.</p></section>
+          <section><h3>8. Tribute</h3><p>Large creatures require friendly sacrifices in addition to their Time Cost:</p><ul><li><strong>War Beast:</strong> choose and tribute 1 friendly creature.</li><li><strong>Titan:</strong> choose and tribute 2 friendly creatures.</li></ul><p>Tributed creatures enter your discard pile. Tribute adds no extra Recovery; only the large card counts as played.</p></section>
+          <section><h3>9. Projects</h3><p>Each player has one Project slot. Playing a Project pays its Time Cost, counts as a card play, and starts Recovery normally. Its build timer advances only while your own clock is actively running; it pauses during the opponent’s turn and while the game is paused.</p><p>Completion is automatic and the Project enters your discard. Reinforcements summons as many of its two Soldiers as your battlefield can hold; any token without space is discarded. You cannot begin another Project while your slot is occupied.</p></section>
+          <section><h3>10. Preserve Your Time</h3><p>You may end your turn at any time. Ending immediately stops your clock and passes play to your opponent.</p><p><strong>You do not regain Time for passing.</strong> Every second spent is part of your finite lifespan. Time is lost through thinking, card costs, direct attacks, Time-damage effects, and fatigue.</p></section>
+          <section><h3>11. Special Abilities</h3><ul><li><strong>Raider — Clock Raider:</strong> direct hit deals +3 sec if its controller has less Time.</li><li><strong>Iron Guard — Steady:</strong> its first combat survival each turn reduces active Recovery by 2 sec.</li><li><strong>War Beast — Disrupt:</strong> direct hit adds 2 sec to the opponent’s next Recovery.</li></ul></section>
+          <section class="strategy-note"><h3>Every decision costs time.</h3><p>The strongest card is not always the best play. Play quickly, attack during Recovery, pass early to preserve the Time you have left, or tribute smaller creatures for a larger threat.</p></section>
+        </div>
+        <footer><button id="back-from-rules" class="primary big">BACK TO MENU</button></footer>
+      </article>
+    </section>
+
+    <section id="game" class="screen game-screen hidden" aria-live="polite">
+      <header class="topbar">
+        <div class="brand">TIMEBOUND</div>
+        <div id="turn-indicator" class="turn-indicator">PLAYER TURN</div>
+        <div class="top-actions"><button id="pause-btn">Pause</button><button id="concede-btn" class="danger-quiet">Concede</button></div>
+      </header>
+
+      <section class="opponent-zone">
+        <div class="identity"><span>COMPUTER</span><small id="ai-status">Waiting</small></div>
+        <button id="computer-clock" class="clock" data-player="ai"><span class="clock-label">COMPUTER TIME</span><strong>05:00</strong><i></i></button>
+        <div class="counts"><span>Deck <b id="ai-deck">19</b></span><span>Discard <b id="ai-discard">0</b></span></div>
+        <div id="ai-hand" class="hand opponent-hand"></div>
+        <div id="ai-project" class="project-slot empty"><span class="project-label">PROJECT</span><strong>Empty</strong></div>
+        <div id="ai-board" class="battlefield"></div>
+      </section>
+
+      <section class="center-strip">
+        <div id="event-text" class="event-text">The match begins.</div>
+        <div class="center-controls"><span id="turn-count">Turn 1</span><button id="end-turn" class="primary">END TURN</button></div>
+      </section>
+
+      <section class="player-zone">
+        <div id="player-board" class="battlefield"></div>
+        <div id="human-project" class="project-slot empty"><span class="project-label">PROJECT</span><strong>Empty</strong></div>
+        <div id="human-recovery" class="recovery-indicator ready"><span>HAND STATUS</span><strong>READY</strong><small id="recovery-card-count">0 cards played this turn</small><small id="next-recovery">Next Recovery: 5 sec</small><small id="recovery-modifier"></small></div>
+        <div id="player-hand" class="hand player-hand"></div>
+        <div class="player-footer">
+          <div class="identity"><span>PLAYER</span><small id="selection-help">Select a card or ready unit</small></div>
+          <button id="player-clock" class="clock" data-player="human"><span class="clock-label">YOUR TIME</span><strong>05:00</strong><i></i></button>
+          <div class="counts"><span>Deck <b id="human-deck">19</b></span><span>Discard <b id="human-discard">0</b></span></div>
+        </div>
+      </section>
+
+      <details id="debug-panel" class="debug-panel"><summary>Debug / Match Log</summary>
+        <div class="debug-tools"><span>Seed: <code id="seed-display"></code></span><button id="copy-log">Copy log</button><button id="export-log">Export JSON</button></div>
+        <pre id="match-log"></pre>
+      </details>
+      <div id="pause-overlay" class="pause-overlay hidden"><div><h2>PAUSED</h2><p>The battlefield is hidden. Both clocks are frozen.</p><button id="resume-btn" class="primary big">RESUME</button></div></div>
+    </section>
+
+    <section id="game-over" class="screen game-over-screen hidden">
+      <div class="results-card"><p class="eyebrow" id="result-kicker">TIME EXPIRED</p><h2 id="result-title">Player wins</h2><p id="result-reason"></p>
+        <div id="results-summary" class="results-summary"></div>
+        <div class="result-actions"><button id="play-again" class="primary big">PLAY AGAIN</button><button id="same-seed">Same seed</button><button id="show-log">View match log</button></div>
+      </div>
+    </section>
+  </main>
+  <script src="cards.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
